@@ -5,6 +5,26 @@ const HospitalsList = () => {
   const [hospitals, setHospitals] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+    const handleSearch = async (query) => {
+    if (!query) return;
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=hospital+in+${query}`
+      );
+      const data = await response.json();
+      setHospitals(data);
+    } catch (error) {
+      setError("Failed to fetch hospitals for your search.");
+      console.error("Error searching hospitals:", error);
+    }
+
+    setLoading(false);
+  };
 
   const fetchHospitals = async () => {
     setLoading(true);
@@ -45,6 +65,7 @@ const HospitalsList = () => {
   };
 
   return (
+    
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-r from-blue-500 to-indigo-600 text-white p-6">
       <div className="w-full max-w-2xl bg-white shadow-lg rounded-lg p-6 text-center text-gray-900">
         <h1 className="text-3xl font-extrabold mb-4 animate-fade-in">
@@ -54,6 +75,29 @@ const HospitalsList = () => {
           Find hospitals near your location quickly and easily. Click below to
           start.
         </p>
+        {/* Search Bar Section */}
+<form
+  onSubmit={(e) => {
+    e.preventDefault();
+    handleSearch(searchQuery);
+  }}
+  className="flex items-center justify-center gap-2 mb-4"
+>
+  <input
+    type="text"
+    value={searchQuery}
+    onChange={(e) => setSearchQuery(e.target.value)}
+    placeholder="Search hospitals by city or name..."
+    className="w-2/3 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900"
+  />
+  <button
+    type="submit"
+    className="px-4 py-2 bg-green-600 text-white rounded-lg shadow-md hover:bg-green-700"
+  >
+    Search
+  </button>
+</form>
+
 
         <button
           onClick={fetchHospitals}
